@@ -19,6 +19,7 @@
 
 ## Data and API surface
 
+- Deploy the backend Maluti capacity mappings, including the five confirmed PH fleets; confirm the dashboard shows the supplied seated/standing limits. Reconcile missing master vehicle M127 / FXC253FS.
 - Define canonical data model and database schema from business scope and questionnaire inputs.
 - Add migrations workflow for database schema changes.
 - Implement canonical API routes required by the mobile app integration scope.

@@ -40,8 +40,9 @@ The owner confirmed that seating and standing limits must be checked separately:
 - Passengers over capacity = positive seating excess + positive standing excess.
 - Example: a 3002 bus with 66 seated and 0 standing is a violation (one excess
   seated passenger), even though its total is less than 77.
-- Fleet numbers must be four digits in a known series (surrounding whitespace is
-  ignored). Unknown fleet series or missing counts return a null assessment,
+- Exact Maluti fleet entries are checked first, followed by the four-digit
+  series above. Fleet numbers are trimmed and case-normalized. Unlisted fleets
+  outside the configured series or missing counts return a null assessment,
   displayed as unknown/not assessed; they are not counted as confirmed violations.
 
 The central rules are in `app/services/passenger_capacity.py`. They apply to new
@@ -57,6 +58,36 @@ historical dashboard totals will change to correct the old standing-passenger
 proxy. No mobile update is needed for this correction: continue sending the
 existing `number_seated` and `number_standing` fields and the correct bus fleet
 number in `bus_number`.
+
+### Maluti per-vehicle capacities — 1 December 2026
+
+The owner supplied 43 fleet entries, normalized into
+[`app/data/maluti_vehicle_capacities.csv`](../app/data/maluti_vehicle_capacities.csv).
+The file contains only fleet number, registration, seated capacity, and standing
+capacity. Registration is retained for reconciliation; runtime lookup uses the
+exact fleet number. M127's supplied standing value of 69 was explicitly corrected
+by the owner to **19** (65 seated).
+
+These entries must not be generalized to entire M-series or 8500-series ranges:
+nearby vehicles have different capacities. Examples include M207 at 80/25,
+M405 at 79/28, M122 at 66/19, M117 at 65/19, and M401 at 80/30.
+The same loaded data supplies Python assessments and PostgreSQL capacity
+expressions, so vehicle details, inspections, reports, and totals agree.
+
+42 supplied fleets match existing master-data registrations. M127 / FXC253FS
+is not yet in vehicle master data; its capacity mapping is included without
+inventing a new vehicle record. On 2 December 2026, the owner confirmed PH006,
+PH007, PH008, PH014, and PH015 each have **65 seated / 12 standing** capacity.
+These five exact mappings are now included, bringing the file to 48 entries.
+Their registration fields are blank because this confirmation supplied only fleet
+numbers; capacity lookup uses fleet number. Other PH fleets are not inferred.
+Existing IBL series capacities are unchanged.
+
+Deployment: this is a backend/data-file change. The Dockerfile copies the entire
+`app/` directory, including the capacity CSV. Deploy the backend before expecting
+the existing dashboard to show the new values. No database migration, frontend
+change, or mobile update is required. Historical passenger counts are not edited;
+their violation assessment uses the corrected capacities when read.
 
 ## Departure times: what was collected previously?
 

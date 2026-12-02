@@ -96,3 +96,42 @@ def test_wrong_departure_is_rejected(departure):
     with pytest.raises(HTTPException) as error:
         _behind_schedule_record(db, 1, 'monitor', bus(), report)
     assert error.value.status_code == 422
+
+
+@pytest.mark.parametrize('fleet,seats,standing', [
+    ('8503', 60, 12), ('8504', 60, 12), ('8505', 66, 12),
+    ('M101', 66, 30), ('M102', 67, 19), ('M111', 66, 19),
+    ('M112', 66, 25), ('M115', 65, 19), ('M127', 65, 19),
+    ('M201', 79, 28), ('M202', 80, 26), ('M206', 80, 25),
+    ('M207', 80, 25), ('M301', 115, 32), ('M401', 80, 30),
+    ('M402', 80, 28), ('M405', 79, 28), ('M406', 79, 28),
+    ('PH006', 65, 12), ('PH007', 65, 12), ('PH008', 65, 12),
+    ('PH014', 65, 12), ('PH015', 65, 12),
+])
+def test_maluti_supplied_capacities_and_separate_limits(fleet, seats, standing):
+    assert vehicle_capacity(fleet) == (seats, standing)
+    assert vehicle_capacity(' ' + fleet.lower() + ' ') == (seats, standing)
+    assert passenger_assessment(fleet, seats, standing)['pass_'] is True
+    assert passenger_assessment(fleet, seats + 1, 0)['pass_'] is False
+    assert passenger_assessment(fleet, 0, standing + 1)['pass_'] is False
+    assert passenger_assessment(fleet, seats + 1, standing + 1)['overloaded_passengers'] == 2
+
+
+@pytest.mark.parametrize('fleet', ['M128', 'M407', '8506', 'PH009', 'M4050', '405'])
+def test_maluti_capacities_are_exact_entries_not_series_guesses(fleet):
+    assert vehicle_capacity(fleet) == (None, None)
+
+
+def test_maluti_capture_and_historical_read_use_same_capacities():
+    maluti_bus = BusIn(bus_number='M405', duty_number='40', inspections={})
+    record, _ = _passenger_count_record(None, 1, 'monitor', maluti_bus,
+        PassengerCountIn(**event(), number_seated=79, number_standing=28))
+    assert record['pass_'] is True
+    # Old stored flag must not override the corrected capacity assessment.
+    row = BusInspection(id=1, **{**record, 'pass_': False})
+    row.photos = []
+    result = _group_bus_inspection_rows([row])[0]['inspections']['passenger_counts'][0]
+    assert result['seating_capacity'] == 79
+    assert result['standing_capacity'] == 28
+    assert result['overloaded_passengers'] == 0
+    assert result['pass_'] is True

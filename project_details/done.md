@@ -130,6 +130,24 @@
 - Updated dashboard capacity/departure displays, generated Angular models, and the mobile/reporting documentation in `project_details/dashboard_inspection_updates.md`.
 - Validation: 118 backend tests and five focused frontend tests passed; production frontend build passed with existing size warnings. Read-only PostgreSQL checks confirmed Python/SQL agreement on 11 capacity boundary/unknown cases and matching reporting/analytics totals for 18–24 November (33 passenger-capacity violations). No deployment was performed.
 
+## KG administrator account (2026-11-24)
+
+- Created `kgomotso.m@macrocomm.co.za` with display name KG, an enabled Firebase identity with the Admin role claim, and a matching active Admin/Internal database record.
+- Generated a password setup link in the ignored `.local/kg-account-setup.txt` file with owner-only permissions. No email was sent; no passwords or setup links were placed in tracked files.
+- Verified production dashboard login and protected Admin OpenAPI access. No deployment was required.
+
+## Maluti fleet capacities (2026-12-01)
+
+- Added 43 exact fleet capacity mappings from the supplied list, including the owner's correction of M127 to 65 seated / 19 standing. Shared Python and SQL rules apply them to vehicle displays, capture, historical inspection assessment, reporting, and analytics; seated and standing limits remain checked separately.
+- Matched 42 entries to live vehicle master registrations. M127 / FXC253FS is absent from vehicle master; its capacity rule is ready. PH006, PH007, PH008, PH014, and PH015 remain unknown because they are not in the supplied list. Historical observed passenger counts are unchanged.
+- Validation: 143 backend tests passed; all 43 mappings matched the source with the confirmed correction; 134 read-only PostgreSQL boundary/unknown checks matched Python. Reporting and analytics agreed on 14 passenger-count violations for 25 November–1 December 2026, and screenshot vehicle capacities were verified.
+- Documented maintenance and deployment in `dashboard_inspection_updates.md`. Backend deployment is required and has not been performed; the existing Docker copy includes the CSV. No database migration, frontend change, or mobile update is required.
+
+## Outstanding PH fleet capacities (2026-12-02)
+
+- Applied the owner's confirmation of 65 seated / 12 standing to PH006, PH007, PH008, PH014, and PH015. These exact entries use the shared display and overload rules; other PH fleets remain unassessed without supplied capacities.
+- Updated capacity documentation and the outstanding deployment task. Validation: 148 backend tests passed, including separate seated/standing boundaries for all five fleets; diff whitespace checks passed. Backend deployment remains pending, with no database migration or frontend change required.
+
 ## Notes
 
 - Items in this file represent work already present in the repository baseline.
